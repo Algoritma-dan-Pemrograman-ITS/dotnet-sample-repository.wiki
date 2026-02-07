@@ -6,8 +6,8 @@ Berikut adalah materi yang tersedia:
 ## Day 1
 - Sesi 1:
 - Sesi 2:
-- Sesi 3:
-- Sesi 4:
+- Sesi 3:Refactoring - God Class & Long Methods
+- Sesi 4:Refactoring - Duplicate Code & Best Practices
 
 ## Day 2
 
