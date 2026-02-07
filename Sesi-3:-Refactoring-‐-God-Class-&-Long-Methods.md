@@ -1,4 +1,3 @@
-# Sesi 3: Refactoring - God Class & Long Methods
 ## Hands-On 3.1: Analisis God Class
 * Langkah-langkah: Identifikasi God Class (Prompt Anti Gravity)
 ```
