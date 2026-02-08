@@ -4,7 +4,7 @@ Berikut adalah materi yang tersedia:
 
 
 ## Day 1
-- Sesi 1:
+- Sesi 1: [Deep Bug & Vulnerability Detection](https://github.com/Algoritma-dan-Pemrograman-ITS/dotnet-sample-repository/wiki/Sesi-1:-Deep-Bug-&-Vulnerability-Detection)
 - Sesi 2:
 - [Sesi 3: Refactoring - God Class & Long Methods](https://github.com/Algoritma-dan-Pemrograman-ITS/dotnet-sample-repository/wiki/Sesi-3:-Refactoring-%E2%80%90-God-Class-&-Long-Methods)
 - [Sesi 4: Refactoring - Duplicate Code & Best Practices](https://github.com/Algoritma-dan-Pemrograman-ITS/dotnet-sample-repository/wiki/Sesi-4:-Refactoring-%E2%80%90-Duplicate-Code-&-Best-Practices)
