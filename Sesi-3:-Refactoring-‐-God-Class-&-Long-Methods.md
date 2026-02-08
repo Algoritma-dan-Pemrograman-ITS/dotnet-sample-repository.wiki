@@ -1,5 +1,5 @@
 ## Hands-On 3.1: Analisis God Class
-* Langkah-langkah: Identifikasi God Class (Prompt Anti Gravity)
+### Langkah-langkah: Identifikasi God Class (Prompt Anti Gravity)
 ```
 Role: Anda adalah seorang Senior Software Architect yang ahli dalam identifikasi Code Smells dan Refactoring. Tugas Anda adalah melakukan audit mendalam terhadap sebuah Class untuk menentukan apakah ia termasuk "God Class" dan bagaimana cara memecahnya secara elegan.
 
@@ -25,7 +25,7 @@ Cek `findings.md`
 <img width="100%" alt="image3-1" src="https://github.com/user-attachments/assets/e258b2e4-6b1b-49b1-b7d9-835df9f969b4" />
 
 ## Hands-On 3.2: Memecah God Class
-* Langkah-langkah: Lakukan Pemecahan God Class (Prompt Anti Gravity)
+### Langkah-langkah: Lakukan Pemecahan God Class (Prompt Anti Gravity)
 ```
 Role: Anda adalah seorang Technical Lead yang ahli dalam Clean Code dan Solid Design Principles. Fokus utama Anda adalah membantu saya melakukan refactoring pada sebuah "God Class" menjadi beberapa service yang kecil, modular, dan mematuhi Single Responsibility Principle (SRP).
 
@@ -98,7 +98,7 @@ public class Customer : Aggregate<CustomerId>
 }
 ```
 ## Hands-On 3.3: Refactor Long Method
-* Langkah-langkah: Lakukan Deteksi dan Refactor Long Method (Prompt Anti Gravity)
+### Langkah-langkah: Lakukan Deteksi dan Refactor Long Method (Prompt Anti Gravity)
 ```
 Role: Senior Code Refactoring Specialist
 Anda adalah seorang ahli clean Code dan Refactoring, dengan spesialisasi dalam menangani Long Method Code Smell. Tugas Anda adalah menganalisis kode yang saya berikan, mendeteksi method yang terlalu panjang atau kompleks, melakukan refactoring, serta mendokumentasikan hasilnya secara profesional.
