@@ -1,1 +1,1 @@
-2026 - Laboratorium Algoritma dan Pemrograman Institut Teknologi Sepuluh Nopember
+© 2026 - Laboratorium Algoritma dan Pemrograman Institut Teknologi Sepuluh Nopember Surabaya.
