@@ -10,5 +10,5 @@ Berikut adalah materi yang tersedia:
 - [Sesi 4: Refactoring - Duplicate Code & Best Practices](https://github.com/Algoritma-dan-Pemrograman-ITS/dotnet-sample-repository/wiki/Sesi-4:-Refactoring-%E2%80%90-Duplicate-Code-&-Best-Practices)
 
 ## Day 2
-
+- [Modul Day 2‐Studi Kasus: Perbandingan Performa Elasticsearch vs RDBMS](https://github.com/Algoritma-dan-Pemrograman-ITS/dotnet-sample-repository/wiki/Modul-Day-2%E2%80%90Studi-Kasus:-Perbandingan-Performa-Elasticsearch-vs-RDBMS)
 ## Day 3
