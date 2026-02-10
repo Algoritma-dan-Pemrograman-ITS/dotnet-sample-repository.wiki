@@ -85,7 +85,7 @@ from elasticsearch import Elasticsearch
 # Ganti dengan password yang digenerate saat instalasi jika security aktif
 # Jika security dimatikan (http), gunakan scheme="http"
 es = Elasticsearch(
-    "https://localhost:9200",
+    "http://localhost:9200",
     basic_auth=("elastic", "PASSWORD_ANDA"),
     verify_certs=False # Hanya untuk dev environment self-signed certs
 )
@@ -125,14 +125,36 @@ Untuk performa lebih baik saat memasukkan banyak data, gunakan helper `bulk`.
 ```python
 from elasticsearch.helpers import bulk
 
-data = [
-    {"_index": "employees", "_id": 2, "_source": {"name": "Siti Aminah", "age": 24, "job": "Data Analyst", "location": "Bandung"}},
-    {"_index": "employees", "_id": 3, "_source": {"name": "Joko Anwar", "age": 30, "job": "DevOps", "location": "Jakarta"}},
-    {"_index": "employees", "_id": 4, "_source": {"name": "Dewi Persik", "age": 27, "job": "Product Manager", "location": "Surabaya"}}
-]
+INDEX_NAME = "employees"
+if es.indices.exists(index=INDEX_NAME):
+    es.indices.delete(index=INDEX_NAME)
 
-success, failed = bulk(es, data)
-print(f"Berhasil insert: {success}")
+# Mapping explicit (agar 'location' & 'skills' jadi keyword)
+mapping = {
+    "mappings": {
+        "properties": {
+            "name": {"type": "text"},
+            "age": {"type": "integer"},
+            "job": {"type": "text"},
+            "skills": {"type": "keyword"}, 
+            "location": {"type": "keyword"}
+        }
+    }
+}
+es.indices.create(index=INDEX_NAME, body=mapping)
+
+# Data Sampel
+data = [
+    {"_index": INDEX_NAME, "_id": 1, "_source": {"name": "Budi Santoso", "age": 28, "job": "Software Engineer", "skills": ["Python", "Java"], "location": "Jakarta"}},
+    {"_index": INDEX_NAME, "_id": 2, "_source": {"name": "Siti Aminah", "age": 24, "job": "Data Analyst", "skills": ["SQL", "Tableau"], "location": "Bandung"}},
+    {"_index": INDEX_NAME, "_id": 3, "_source": {"name": "Joko Anwar", "age": 30, "job": "DevOps Engineer", "skills": ["Docker", "K8s", "Python"], "location": "Jakarta"}},
+    {"_index": INDEX_NAME, "_id": 4, "_source": {"name": "Dewi Persik", "age": 27, "job": "Product Manager", "skills": ["Agile", "Scrum"], "location": "Surabaya"}},
+    {"_index": INDEX_NAME, "_id": 5, "_source": {"name": "Rian Jombang", "age": 22, "job": "Junior Engineer", "skills": ["Python"], "location": "Jogja"}},
+    {"_index": INDEX_NAME, "_id": 6, "_source": {"name": "Ahmad Dani", "age": 35, "job": "Senior Engineer", "skills": ["Java", "Go"], "location": "Jakarta"}}
+]
+bulk(es, data)
+es.indices.refresh(index=INDEX_NAME)
+print("Data siap!")
 ```
 
 ### Query ke Elasticsearch
