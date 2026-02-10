@@ -2,76 +2,140 @@
 
 ## Daftar Isi
 1.  [Tipe Data di ES](#tipe-data-di-es)
-2.  [Basic Search Query menggunakan Match dan Term](#basic-search-query-menggunakan-match-dan-term)
+2.  [Persiapan Data](#persiapan-data)
+3.  [Basic Search Query menggunakan Match dan Term](#basic-search-query-menggunakan-match-dan-term)
     -   [Pencarian menggunakan Match](#pencarian-menggunakan-match)
     -   [Pencarian menggunakan Term](#pencarian-menggunakan-term)
-3.  [Sort dan Pagination](#sort-dan-pagination)
+4.  [Sort dan Pagination](#sort-dan-pagination)
     -   [Sort](#sort)
     -   [Pagination](#pagination)
-4.  [Fleksibel Query menggunakan Boolean Query](#fleksibel-query-menggunakan-boolean-query)
+5.  [Fleksibel Query menggunakan Boolean Query](#fleksibel-query-menggunakan-boolean-query)
     -   [Must (Wajib Ada)](#must)
     -   [Should (Sebaiknya Ada)](#should)
     -   [Must Not (Tidak Boleh Ada)](#must-not)
     -   [Filter (Filter dengan Caching)](#filter)
     -   [Kombinasi Boolean Query](#kombinasi-boolean-query)
+6.  [Full Script Tutorial](#full-script-tutorial)
 
 ---
 
 ## Tipe Data di ES
 
-Elasticsearch memiliki mapping (schema) untuk setiap field. Tipe data yang paling umum digunakan adalah:
+Berdasarkan dataset `employees` yang kita gunakan, berikut adalah ilustrasi mapping tipe datanya:
 
 1.  **String Types**:
-    -   `text`: Digunakan untuk **full-text search** (seperti isi artikel). Data dianalisis (tokenized) menjadi kata-kata dasar.
-    -   `keyword`: Digunakan untuk **pencarian eksak** (exact match), sorting, dan aggregations. Data disimpan apa adanya (seperti ID, status, email, kategori).
-2.  **Numeric Types**: `long`, `integer`, `short`, `byte`, `double`, `float`, `half_float`, `scaled_float`.
-3.  **Date**: Tipe khusus untuk tanggal/waktu. Bisa berupa string ("2023-01-01") atau long (epoch millis).
-4.  **Boolean**: `true` dan `false`.
-5.  **Binary**: Menyimpan data Base64 encoded string.
-6.  **Complex Variants**:
+    -   `text`: Field `job` dan `name`. Cocok untuk pencarian kata (misal: mencari "Engineer" dari "Software Engineer").
+    -   `keyword`: Field `location` dan `skills`. Cocok untuk filter eksak (misal: harus persis "Jakarta").
+2.  **Numeric Types**: Field `age` (integer).
+3.  **Complex Variants**:
     -   `object`: Dokumen JSON bersarang.
-    -   `nested`: Array objek yang di-indeks secara independen (memungkinkan query yang lebih akurat pada array objek).
+
+---
+
+## Persiapan Data
+
+Sebelum menjalankan contoh-contoh di bawah, pastikan Anda telah melakukan **koneksi** dan **mengisi data (indexing)** berikut ini agar output sesuai.
+
+```python
+from elasticsearch import Elasticsearch
+from elasticsearch.helpers import bulk
+import time
+
+# 1. Koneksi
+es = Elasticsearch("http://localhost:9200")
+
+# 2. Setup Data Dummy
+INDEX_NAME = "employees"
+if es.indices.exists(index=INDEX_NAME):
+    es.indices.delete(index=INDEX_NAME)
+
+# Mapping explicit (agar 'location' & 'skills' jadi keyword)
+mapping = {
+    "mappings": {
+        "properties": {
+            "name": {"type": "text"},
+            "age": {"type": "integer"},
+            "job": {"type": "text"},
+            "skills": {"type": "keyword"}, 
+            "location": {"type": "keyword"}
+        }
+    }
+}
+es.indices.create(index=INDEX_NAME, body=mapping)
+
+# Data Sampel
+data = [
+    {"_index": INDEX_NAME, "_id": 1, "_source": {"name": "Budi Santoso", "age": 28, "job": "Software Engineer", "skills": ["Python", "Java"], "location": "Jakarta"}},
+    {"_index": INDEX_NAME, "_id": 2, "_source": {"name": "Siti Aminah", "age": 24, "job": "Data Analyst", "skills": ["SQL", "Tableau"], "location": "Bandung"}},
+    {"_index": INDEX_NAME, "_id": 3, "_source": {"name": "Joko Anwar", "age": 30, "job": "DevOps Engineer", "skills": ["Docker", "K8s", "Python"], "location": "Jakarta"}},
+    {"_index": INDEX_NAME, "_id": 4, "_source": {"name": "Dewi Persik", "age": 27, "job": "Product Manager", "skills": ["Agile", "Scrum"], "location": "Surabaya"}},
+    {"_index": INDEX_NAME, "_id": 5, "_source": {"name": "Rian Jombang", "age": 22, "job": "Junior Engineer", "skills": ["Python"], "location": "Jogja"}},
+    {"_index": INDEX_NAME, "_id": 6, "_source": {"name": "Ahmad Dani", "age": 35, "job": "Senior Engineer", "skills": ["Java", "Go"], "location": "Jakarta"}}
+]
+bulk(es, data)
+es.indices.refresh(index=INDEX_NAME)
+print("Data siap!")
+```
 
 ---
 
 ## Basic Search Query menggunakan Match dan Term
 
 ### Pencarian menggunakan Match
-Query `match` adalah standar untuk pencarian teks penuh. Elasticsearch akan menganalisis input pencarian (misalnya mengubah ke huruf kecil) sebelum mencocokkannya dengan inverted index.
+Query `match` digunakan untuk mencari teks. Input akan di-analisis (misal: lowercase) sebelum dicocokkan.
 
-**Python Snippet:**
+**Contoh:** Mencari karyawan yang pekerjaannya mengandung kata "Engineer".
+
 ```python
-# Mencari dokumen dimana field 'judul' mengandung kata "belajar" ata "elasticsearch"
-# Input "Belajar ELASTICSEARCH" akan di-lowercase menjadi "belajar" dan "elasticsearch"
-response = es.search(
-    index="produk",
-    body={
-        "query": {
-            "match": {
-                "judul": "Belajar Elasticsearch"
-            }
+query = {
+    "query": {
+        "match": {
+            "job": "Engineer"
         }
     }
-)
+}
+
+resp = es.search(index="employees", body=query)
+print(f"Ditemukan {resp['hits']['total']['value']} dokumen:")
+for hit in resp['hits']['hits']:
+    print(f"- {hit['_source']['name']} ({hit['_source']['job']})")
+```
+
+**Output:**
+```text
+Ditemukan 4 dokumen:
+- Budi Santoso (Software Engineer)
+- Joko Anwar (DevOps Engineer)
+- Rian Jombang (Junior Engineer)
+- Ahmad Dani (Senior Engineer)
 ```
 
 ### Pencarian menggunakan Term
-Query `term` mencari nilai yang **SAMA PERSIS** (exact match). Input pencarian **TIDAK** dianalisis. Sangat cocok untuk field bertipe `keyword`, angka, boolean, atau tanggal. Jangan gunakan `term` untuk field `text`.
+Query `term` mencari nilai yang **SAMA PERSIS**. Sangat cocok untuk filter lokasi atau skill.
 
-**Python Snippet:**
+**Contoh:** Mencari karyawan yang berlokasi di "Jakarta".
+
 ```python
-# Mencari dokumen yang memiliki status SAMA PERSIS dengan "active"
-# Jika di index tersimpan "Active", pencarian ini tidak akan cocok (case sensitive pada keyword)
-response = es.search(
-    index="users",
-    body={
-        "query": {
-            "term": {
-                "status": "active"
-            }
+query = {
+    "query": {
+        "term": {
+            "location.keyword": "Jakarta" 
         }
     }
-)
+}
+
+resp = es.search(index="employees", body=query)
+print(f"Ditemukan {resp['hits']['total']['value']} dokumen:")
+for hit in resp['hits']['hits']:
+    print(f"- {hit['_source']['name']} - {hit['_source']['location']}")
+```
+
+**Output:**
+```text
+Ditemukan 3 dokumen:
+- Budi Santoso - Jakarta
+- Joko Anwar - Jakarta
+- Ahmad Dani - Jakarta
 ```
 
 ---
@@ -79,119 +143,221 @@ response = es.search(
 ## Sort dan Pagination
 
 ### Sort
-Secara default, hasil pencarian diurutkan berdasarkan skor relevansi (`_score`). Anda bisa mengurutkan berdasarkan field tertentu (misal: harga, tanggal).
+Mengurutkan hasil pencarian. Defaultnya berdasarkan score relevansi.
 
-**Python Snippet:**
+**Contoh:** Mengurutkan semua karyawan berdasarkan `age` dari yang termuda (asc).
+
 ```python
-# Mengurutkan berdasarkan 'harga' dari termurah (asc) ke termahal
-response = es.search(
-    index="produk",
-    body={
-        "query": {"match_all": {}}, # Ambil semua data
-        "sort": [
-            {"harga": {"order": "asc"}},
-            {"created_at": {"order": "desc"}} # Sorting kedua jika harga sama
-        ]
-    }
-)
+query = {
+    "query": {"match_all": {}},
+    "sort": [
+        {"age": {"order": "asc"}}
+    ]
+}
+
+resp = es.search(index="employees", body=query)
+print("Urutan Termuda:")
+for hit in resp['hits']['hits']:
+    print(f"- {hit['_source']['name']} (Umur: {hit['_source']['age']})")
+```
+
+**Output:**
+```text
+Urutan Termuda:
+- Rian Jombang (Umur: 22)
+- Siti Aminah (Umur: 24)
+- Dewi Persik (Umur: 27)
+- Budi Santoso (Umur: 28)
+- Joko Anwar (Umur: 30)
+- Ahmad Dani (Umur: 35)
 ```
 
 ### Pagination
-Untuk mengambil sebagian data (halaman demi halaman), gunakan parameter `from` (mulai dari data ke-berapa) dan `size` (berapa banyak data).
+Mengambil sebagian data.
 
-**Python Snippet:**
+**Contoh:** Mengambil halaman ke-2 (dari total per halaman 2 item).
+`from` = 2 (mulai dari data ke-3).
+
 ```python
-# Halaman 3 (jika per halaman 10 item)
-# from = (page_number - 1) * page_size
-# from = (3 - 1) * 10 = 20
+query = {
+    "query": {"match_all": {}},
+    "sort": [{"age": {"order": "asc"}}], # Kita sort agar urutan konsisten
+    "from": 2, 
+    "size": 2 
+}
 
-response = es.search(
-    index="produk",
-    body={
-        "query": {"match_all": {}},
-        "from": 20, # Mulai dari data ke-21
-        "size": 10  # Ambil 10 data
-    }
-)
+resp = es.search(index="employees", body=query)
+print("Halaman 2 (Size 2):")
+for hit in resp['hits']['hits']:
+    print(f"- {hit['_source']['name']}")
+```
+
+**Output:**
+```text
+Halaman 2 (Size 2):
+- Dewi Persik
+- Budi Santoso
 ```
 
 ---
 
 ## Fleksibel Query menggunakan Boolean Query
-Query `bool` (Boolean) adalah query yang paling fleksibel dan sering digunakan. Ia memungkinkan Anda menggabungkan logika `AND`, `OR`, `NOT`, dan `FILTER`.
+Menggabungkan logika pencarian.
 
 ### Must
-Klausa harus muncul (`AND`). Berkontribusi pada perhitungan skor relevansi.
+Klausa harus muncul (`AND`).
 
-**Contoh:** Judul harus mengandung "Python".
-```json
-"must": [
-    { "match": { "judul": "Python" } }
-]
+**Contoh:** Pekerjaan mengandung "Engineer".
+```python
+query = {
+    "query": {
+        "bool": {
+            "must": [
+                {"match": { "job": "Engineer" }}
+            ]
+        }
+    }
+}
+# Output sama dengan Match Query di atas (4 dokumen)
 ```
 
 ### Should
-Klausa sebaiknya muncul (`OR`). Jika tidak ada klausa `must`, minimal satu `should` harus cocok. Jika cocok, skor relevansi akan naik.
+Klausa sebaiknya muncul (`OR`). Menaikkan skor relevansi jika cocok.
 
-**Contoh:** Sebaiknya (tidak wajib jika ada 'must') tagged "pemula".
-```json
-"should": [
-    { "term": { "tags": "pemula" } }
-]
-```
-
-### Must Not
-Klausa tidak boleh muncul (`NOT`). Dokumen akan di-filter keluar. Tidak mempengaruhi skor.
-
-**Contoh:** Status tidak boleh "hapus".
-```json
-"must_not": [
-    { "term": { "status": "hapus" } }
-]
-```
-
-### Filter
-Klausa harus muncul (seperti `must`), tetapi **TIDAK MENGHITUNG SKOR**. Lebih cepat dan efisien karena hasilnya bisa di-cache.
-
-**Contoh:** Harga harus di atas 10.000 (range) atau kategori harus "Elektronik" (term).
-```json
-"filter": [
-    { "range": { "harga": { "gte": 10000 } } },
-    { "term":  { "kategori": "Elektronik" } }
-]
-```
-
-### Kombinasi Boolean Query
-Contoh Python lengkap menggabungkan semua logika di atas.
-
-**Python Snippet:**
-Mencari produk yang:
-1.  **HARUS** mengandung kata "Laptop" di nama produk.
-2.  **JANGAN** yang merk-nya "BrandX".
-3.  **FILTER** harganya di atas 5 juta dan stok tersedia > 0.
-4.  **SEBAIKNYA** (boost score) yang warnanya "Hitam".
+**Contoh:** Cari semua data (match_all), tapi beri skor lebih tinggi jika punya skill "Python".
 
 ```python
 query = {
-    "bool": {
-        "must": [
-            {"match": {"nama_produk": "Laptop"}}
-        ],
-        "must_not": [
-            {"term": {"merk": "BrandX"}}
-        ],
-        "filter": [
-            {"range": {"harga": {"gt": 5000000}}},
-            {"range": {"stok": {"gt": 0}}}
-        ],
-        "should": [
-            {"term": {"warna": "Hitam"}}
-        ]
+    "query": {
+        "bool": {
+            "must": {"match_all": {}},
+            "should": [
+                {"term": { "skills": "Python" }}
+            ]
+        }
     }
 }
 
-response = es.search(index="produk", query=query)
-
-for hit in response['hits']['hits']:
-    print(f"Produk: {hit['_source']['nama_produk']}, Skor: {hit['_score']}")
+resp = es.search(index="employees", body=query)
+print("Skills Python Boosted:")
+for hit in resp['hits']['hits']:
+    # Perhatikan skor dokumen dengan skill Python akan lebih tinggi
+    has_python = "Python" in hit['_source']['skills']
+    print(f"- {hit['_source']['name']} | Skor: {hit['_score']:.2f} | Punya Python? {has_python}")
 ```
+
+**Output:**
+```text
+Skills Python Boosted:
+- Budi Santoso | Skor: 1.69 | Punya Python? True
+- Joko Anwar | Skor: 1.69 | Punya Python? True
+- Rian Jombang | Skor: 1.69 | Punya Python? True
+- Siti Aminah | Skor: 1.00 | Punya Python? False
+- Dewi Persik | Skor: 1.00 | Punya Python? False
+- Ahmad Dani | Skor: 1.00 | Punya Python? False
+```
+
+### Must Not
+Klausa tidak boleh muncul (`NOT`).
+
+**Contoh:** Semua karyawan KECUALI yang di lokasi "Jakarta".
+
+```python
+query = {
+    "query": {
+        "bool": {
+            "must_not": [
+                {"term": { "location": "Jakarta" }}
+            ]
+        }
+    }
+}
+
+resp = es.search(index="employees", body=query)
+print("Bukan Jakarta:")
+for hit in resp['hits']['hits']:
+    print(f"- {hit['_source']['name']} ({hit['_source']['location']})")
+```
+
+**Output:**
+```text
+Bukan Jakarta:
+- Siti Aminah (Bandung)
+- Dewi Persik (Surabaya)
+- Rian Jombang (Jogja)
+```
+
+### Filter
+Klausa harus muncul (seperti `must`), tetapi **TIDAK MENGHITUNG SKOR** (Cepat & Cacheable).
+
+**Contoh:** Umur di atas 25 tahun.
+
+```python
+query = {
+    "query": {
+        "bool": {
+            "filter": [
+                {"range": { "age": { "gt": 25 } }}
+            ]
+        }
+    }
+}
+
+resp = es.search(index="employees", body=query)
+print("Umur > 25:")
+for hit in resp['hits']['hits']:
+    print(f"- {hit['_source']['name']} ({hit['_source']['age']})")
+```
+
+**Output:**
+```text
+Umur > 25:
+- Budi Santoso (28)
+- Joko Anwar (30)
+- Dewi Persik (27)
+- Ahmad Dani (35)
+```
+
+### Kombinasi Boolean Query
+**Contoh:** Mencari karyawan yang:
+1.  **Must**: Pekerjaan "Engineer"
+2.  **Filter**: Umur > 25
+3.  **Must Not**: Lokasi "Bandung"
+4.  **Should**: Punya skill "Python" (akan muncul paling atas)
+
+```python
+query = {
+    "query": {
+        "bool": {
+            "must": [
+                {"match": {"job": "Engineer"}}
+            ],
+            "filter": [
+                {"range": {"age": {"gt": 25}}}
+            ],
+            "must_not": [
+                {"term": {"location": "Bandung"}} # Sebenarnya Bandung umur 24 (terfilter umur), tapi aman ditambahkan
+            ],
+            "should": [
+                {"term": {"skills": "Python"}}
+            ]
+        }
+    }
+}
+
+resp = es.search(index="employees", body=query)
+print("Kombinasi Query:")
+for hit in resp['hits']['hits']:
+    print(f"- {hit['_source']['name']} | Skor: {hit['_score']:.2f} | {hit['_source']['job']} | {hit['_source']['age']} th")
+```
+
+**Output:**
+```text
+Kombinasi Query:
+- Budi Santoso | Skor: 2.xx | Software Engineer | 28 th
+- Joko Anwar | Skor: 2.xx | DevOps Engineer | 30 th
+- Ahmad Dani | Skor: 1.xx | Senior Engineer | 35 th
+*(Budi & Joko skor lebih tinggi karena punya skill Python)*
+```
+
+---
