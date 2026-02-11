@@ -216,8 +216,28 @@ A dashboard to visualize the pipeline health.
     *   *Source*: Tokenize diagnosis text from ES.
     *   *Lib*: `wordcloud2.js`.
 
----
+## Phase 7: Antigravity Prompting
+**Goal:** Build Dashboard and Monitoring Big Data System
+### Prompt
+Copy this prompt to your Antigravity Chat
+```
+anda adalah big data specialist. 
 
+buat arsitektur big data untuk studi kasus berikut: aplikasi BPJS kesehatan yang menyimpan data peserta, faskes, dan kunjungan (beserta diagnosis awal dalam kalimat lengkap). 
+
+FE: html
+BE: python (uvicorn)
+DB: PGsql, create read replica real time
+CDC: debezium
+medallion arch: .parquet minio, using apache spark, 
+- bronze: 
+- silver
+- gold: elasticsearch
+data mart:
+- dashboard show aggregate: kunjungan per poli, kunjungan per faskes, word cloud diagnosis
+- search kunjungan di halaman FE kunjungan, berdasarkan nama pasien, faskes, atau diagnosis awal
+```
+---
 ## 🏆 Project Verification & Gallery
 
 ### 1. Accomplishments
@@ -238,13 +258,15 @@ A dashboard to visualize the pipeline health.
 ### 3. Gallery (Screenshots)
 
 **Operational View (`kunjungan.html`)**
-![Kunjungan Page](file:///c:/Users/mnc/AntiGravityWorkspace/sql-cdc/screenshots/kunjungan.png)
+![kunjungan](https://github.com/user-attachments/assets/727ef61d-cbf7-4ab8-a426-99d94b74ee35)
 
 **Executive Dashboard (`dashboard.html`)**
-![Dashboard Page](file:///c:/Users/mnc/AntiGravityWorkspace/sql-cdc/screenshots/dashboard.png)
+![dashboard](https://github.com/user-attachments/assets/b87e043d-247d-4e4c-abd3-4baffda4a844)
 
 **Pipeline Monitor (`monitor.html`)**
-![Monitor Page](file:///c:/Users/mnc/AntiGravityWorkspace/sql-cdc/screenshots/monitor.png)
+![monitor](https://github.com/user-attachments/assets/8d9fd103-e887-45ca-83a3-cd9da6ebbe0d)
+
+
 
 ---
 
@@ -259,15 +281,9 @@ Running a full stack (Postgres, Kafka, Zookeeper, Spark, MinIO, Elasticsearch, K
     *   Process data in **Micro-batches** to keep memory usage predictable.
 
 
-
-
 # Big Data Architecture Walkthrough
 
 I have successfully implemented the Big Data Architecture for the BPJS Case Study. This system demonstrates a complete data pipeline from transaction (OLTP) to visualization (OLAP).
-
-## 📄 Documentation
-For a complete guide on the architecture, technology stack, and how to reproduce this project using AI prompts, please refer to:
-**[Project Documentation](file:///c:/Users/mnc/AntiGravityWorkspace/sql-cdc/project_documentation.md)**
 
 ## 🏆 Accomplishments
 1.  **Infrastructure**: Dockerized Postgres (Primary/Replica), Kafka, Spark, MinIO, and Elasticsearch.
@@ -283,19 +299,25 @@ For a complete guide on the architecture, technology stack, and how to reproduce
 
 ### 1. Landing Menu (`index.html`)
 *Colorful menu to navigate the application.*
-![Index Page](file:///c:/Users/mnc/AntiGravityWorkspace/sql-cdc/screenshots/index.png)
+![index](https://github.com/user-attachments/assets/ffecc9d6-036f-4598-ab22-04a1e5d5a940)
+
 
 ### 2. Operational View (`kunjungan.html`)
 *Vertical layout for inputting visits and searching via Elasticsearch.*
-![Kunjungan Page](file:///c:/Users/mnc/AntiGravityWorkspace/sql-cdc/screenshots/kunjungan.png)
+![kunjungan](https://github.com/user-attachments/assets/ea26d99b-355f-45e0-89e7-b011fda69c94)
 
 ### 3. Executive Dashboard (`dashboard.html`)
 *Real-time analytics including Top Faskes and Diagnosis Word Cloud.*
-![Dashboard Page](file:///c:/Users/mnc/AntiGravityWorkspace/sql-cdc/screenshots/dashboard.png)
+![dashboard](https://github.com/user-attachments/assets/5fa0afc4-0ea2-4884-b078-6aad8c400647)
 
 ### 4. Pipeline Monitor (`monitor.html`)
 *Technical view of the data pipeline health.*
-![Monitor Page](file:///c:/Users/mnc/AntiGravityWorkspace/sql-cdc/screenshots/monitor.png)
+![monitor](https://github.com/user-attachments/assets/1b17abdb-a716-46e5-bcdd-3dbfd2221310)
+
+### 5. Faskes Monitoring (`fasker.html`)
+*Technical view of the health Facillity*
+![faskes](https://github.com/user-attachments/assets/688b082f-3ff3-4c10-813a-f0dd75a4ab74)
+
 
 ## 🧪 Verification Results
 - **Data Integrity**: Verified 80,000+ records flowed from Postgres -> Kafka -> Spark -> MinIO/ES.
