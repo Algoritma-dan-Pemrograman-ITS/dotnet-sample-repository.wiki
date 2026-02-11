@@ -6,61 +6,8 @@ Dokumen ini menjelaskan arsitektur sistem untuk pengolahan data BPJS Kesehatan (
 
 Berikut adalah diagram ekosistem yang menggambarkan komponen sistem dan interaksinya:
 
-```mermaid
-flowchart TD
-    %% Nodes
-    subgraph Operational ["Operational Layer (Transactional)"]
-        PG_P[("PostgreSQL\n(Primary)\nport: 5432")]
-        PG_R[("PostgreSQL\n(Replica)\nport: 5432")]
-        PG_P -.->|Replication| PG_R
-    end
+<img width="1900" height="1051" alt="image" src="https://github.com/user-attachments/assets/cf68bd2a-1bf9-4360-b3a2-0897d7d3d1be" />
 
-    subgraph Ingestion ["Ingestion Layer (Streaming)"]
-        DBZ[["Debezium\n(Kafka Connect)"]]
-        KFK[("Kafka + Zookeeper\nport: 9092")]
-        DBZ -->|CDC Capture| PG_P
-        DBZ -->|Produces Events| KFK
-    end
-
-    subgraph Processing ["Data Lakehouse (Processing)"]
-        SPARK[["Apache Spark Cluster\n(Master/Worker)"]]
-        
-        subgraph Storage ["MinIO (Object Storage)"]
-            BRONZE[("Bronze Bucket\n(Raw Events)")]
-            SILVER[("Silver Bucket\n(Cleaned/Dedup)")]
-            GOLD[("Gold Bucket\n(Denormalized)")]
-        end
-
-        KFK -->|Spark Streaming| SPARK
-        SPARK -->|Write Parquet| BRONZE
-        BRONZE -->|Read| SPARK
-        SPARK -->|Transform| SILVER
-        SILVER -->|Read| SPARK
-        SPARK -->|Join & Aggregate| GOLD
-    end
-
-    subgraph Serving ["Serving Layer (Application)"]
-        ES[("Elasticsearch\nport: 9200")]
-        API[["FastAPI Backend\nport: 8000"]]
-        DASH[["Dashboard UI\n(Frontend)"]]
-        
-        SPARK -->|"Index Gold Data"| ES
-        
-        API -->|"Write CRUD"| PG_P
-        API -->|"Read Query"| PG_R
-        API -->|"Search Full-Text"| ES
-        DASH -->|HTTP Requests| API
-    end
-
-    %% Styling
-    classDef db fill:#e1f5fe,stroke:#01579b,stroke-width:2px;
-    classDef svc fill:#fff9c4,stroke:#fbc02d,stroke-width:2px;
-    classDef kfk fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
-    
-    class PG_P,PG_R,BRONZE,SILVER,GOLD,ES db;
-    class DBZ,SPARK,API,DASH svc;
-    class KFK kfk;
-```
 
 ## 2. Penjelasan Komponen
 
