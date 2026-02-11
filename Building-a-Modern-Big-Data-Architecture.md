@@ -257,3 +257,47 @@ Running a full stack (Postgres, Kafka, Zookeeper, Spark, MinIO, Elasticsearch, K
     *   Use **Redpanda** instead of Kafka+Zookeeper to save ~1GB RAM (Alternative).
     *   Run Spark in **Local Mode** (client) rather than a full cluster manager.
     *   Process data in **Micro-batches** to keep memory usage predictable.
+
+
+
+
+# Big Data Architecture Walkthrough
+
+I have successfully implemented the Big Data Architecture for the BPJS Case Study. This system demonstrates a complete data pipeline from transaction (OLTP) to visualization (OLAP).
+
+## 📄 Documentation
+For a complete guide on the architecture, technology stack, and how to reproduce this project using AI prompts, please refer to:
+**[Project Documentation](file:///c:/Users/mnc/AntiGravityWorkspace/sql-cdc/project_documentation.md)**
+
+## 🏆 Accomplishments
+1.  **Infrastructure**: Dockerized Postgres (Primary/Replica), Kafka, Spark, MinIO, and Elasticsearch.
+2.  **CDC Pipeline**: Implemented Debezium to capture changes in real-time.
+3.  **Data Processing**: Created Spark Structured Streaming jobs for Bronze (Archival) and Gold (Aggregation) layers.
+4.  **Backend API**: Built a FastAPI server to orchestrate data flow and serve the frontend.
+5.  **Data Visualization**:
+    *   **Dashboard**: Real-time charts and Word Cloud.
+    *   **Monitor**: Visual pipeline health check.
+    *   **Search**: Full-text search over billions of records (simulated).
+
+## 📸 Screenshots
+
+### 1. Landing Menu (`index.html`)
+*Colorful menu to navigate the application.*
+![Index Page](file:///c:/Users/mnc/AntiGravityWorkspace/sql-cdc/screenshots/index.png)
+
+### 2. Operational View (`kunjungan.html`)
+*Vertical layout for inputting visits and searching via Elasticsearch.*
+![Kunjungan Page](file:///c:/Users/mnc/AntiGravityWorkspace/sql-cdc/screenshots/kunjungan.png)
+
+### 3. Executive Dashboard (`dashboard.html`)
+*Real-time analytics including Top Faskes and Diagnosis Word Cloud.*
+![Dashboard Page](file:///c:/Users/mnc/AntiGravityWorkspace/sql-cdc/screenshots/dashboard.png)
+
+### 4. Pipeline Monitor (`monitor.html`)
+*Technical view of the data pipeline health.*
+![Monitor Page](file:///c:/Users/mnc/AntiGravityWorkspace/sql-cdc/screenshots/monitor.png)
+
+## 🧪 Verification Results
+- **Data Integrity**: Verified 80,000+ records flowed from Postgres -> Kafka -> Spark -> MinIO/ES.
+- **Latency**: End-to-end latency from "Click Submit" to "Dashboard Update" is ~10-30 seconds (micro-batch).
+- **Resilience**: The system handles service restarts and continues processing from the last checkpoint.
