@@ -6,7 +6,7 @@ Dokumen ini menjelaskan arsitektur sistem untuk pengolahan data BPJS Kesehatan (
 
 Berikut adalah diagram ekosistem yang menggambarkan komponen sistem dan interaksinya:
 
-<img width="1900" height="1051" alt="image" src="https://github.com/user-attachments/assets/cf68bd2a-1bf9-4360-b3a2-0897d7d3d1be" />
+<img width="1024" alt="image" src="https://github.com/user-attachments/assets/cf68bd2a-1bf9-4360-b3a2-0897d7d3d1be" />
 
 
 ## 2. Penjelasan Komponen
