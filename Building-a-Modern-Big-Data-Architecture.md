@@ -1,4 +1,3 @@
-# Building a Modern Big Data Architecture
 **From OLTP to Real-time Dashboard**
 
 This guide provides a step-by-step tutorial on how to build a scalable data platform. We will start from a traditional transactional database and evolve it into a real-time analytics system.
