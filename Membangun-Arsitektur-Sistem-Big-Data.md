@@ -17,6 +17,9 @@ Arsitektur ini menggunakan pendekatan **CDC (Change Data Capture)** yang dipaduk
 *   **PostgreSQL (Primary)**: Database utama yang melayani operasi **Write/CRUD** (Create, Read, Update, Delete) dari aplikasi.
 *   **PostgreSQL (Replica)**: Salinan database *Read-Only*. Aplikasi secara otomatis mengarahkan operasi **Read/Query** ke sini untuk mengurangi beban database utama.
 
+<img width="1000" height="596" alt="A4 - 1" src="https://github.com/user-attachments/assets/d581c529-265c-456a-ac8a-d936d0c35952" />
+
+
 ### B. Ingestion Layer (Pengambilan Data)
 *   **Debezium (Kafka Connect)**: Komponen ini "mendengarkan" perubahan data di database utama secara *real-time* dengan membaca log transaksi (*Write-Ahead Log*). Setiap ada `INSERT`, `UPDATE`, atau `DELETE`, Debezium mengirimkan *event* tersebut ke Kafka.
 *   **Kafka**: *Message broker* yang berfungsi sebagai penyangga (*buffer*) data berkecepatan tinggi sebelum diproses lebih lanjut. Memastikan tidak ada data yang hilang jika sistem pemroses sedang sibuk atau mati.
