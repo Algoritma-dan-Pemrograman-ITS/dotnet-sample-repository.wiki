@@ -80,5 +80,32 @@ Berikut adalah tabel ringkasan teknologi yang digunakan dalam arsitektur ini bes
 | **Data Processing** | Apache Spark | 3.5.3 | Memproses dan mentransformasi data (ETL) dalam skala besar. |
 | **Storage** | MinIO | Latest | Penyimpanan objek (S3-compatible) untuk Data Lake. |
 | **Search Engine** | Elasticsearch | 8.11.0 | Mesin pencari cepat untuk data denormalisasi. |
-| **Backend API** | FastAPI (Python) | Latest | API *Gateway* untuk aplikasi. |
+| **Backend API** | FastAPI (Python) | Latest | **High-performance REST API Backend** & Business Logic Layer. |
 | **Frontend** | Nginx | Alpine | Web Server dan Reverse Proxy untuk UI. |
+
+## 6. Perbandingan Teknologi & Keputusan Arsitektur
+
+Berikut adalah tabel perbandingan komprehensif untuk setiap komponen teknologi yang dipilih dalam arsitektur ini dibandingkan dengan alternatif populer lainnya, beserta alasan pemilihannya.
+
+### A. Data Ingestion & Streaming Layer
+
+| Komponen | Teknologi Terpilih | Keunggulan Utama (Pros) | Alternatif | Kekurangan / Alasan Tidak Dipilih (Cons) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Message Broker** | **Apache Kafka** | • **Throughput Tinggi**: Mampu menangani jutaan pesan/detik.<br>• **Persistensi**: Pesan disimpan di disk, aman jika konsumer mati.<br>• **Replayability**: Bisa memproses ulang data lama (rewind).<br>*(Note: Mendukung mode KRaft untuk deployment tanpa Zookeeper di masa depan)* | **RabbitMQ** | • Desain antrian (*queue*) tradisional yang kurang efisien untuk *stream replay* dan *data retention* jangka panjang dibandingkan log-based architecture milik Kafka.<br>• Performa menurun drastis saat antrian penuh. |
+| **CDC Connector** | **Debezium** | • **Log-Based**: Membaca log transaksi database langsung tanpa membebani query.<br>• **Real-time**: Menangkap setiap perubahan (create, update, delete) seketika.<br>• **Reliable**: Menjamin urutan data. | **JDBC Polling (Custom Script)** | • **Boros Resource**: Harus terus-menerus query (`SELECT * FROM table WHERE updated_at > ?`) ke database.<br>• **Latency Tinggi**: Tidak real-time (tergantung interval polling).<br>• Sulit menangkap data yang dihapus (*Hard Delete*). |
+
+### B. Storage & Processing Layer
+
+| Komponen | Teknologi Terpilih | Keunggulan Utama (Pros) | Alternatif | Kekurangan / Alasan Tidak Dipilih (Cons) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Storage** | **MinIO** | • **S3 Compatible**: Standar industri cloud storage.<br>• **Ringan**: Container native, deployment sangat mudah.<br>• **Decoupled**: Compute & storage terpisah. | **HDFS (Hadoop)** | • **Kompleks**: Butuh banyak komponen (NameNode, DataNode, Zookeeper) & resource besar.<br>• **Coupled**: Scaling storage seringkali harus menambah compute node.<br>• Masalah performa dengan *small files*. |
+| **Processing Engine** | **Apache Spark** | • **Unified Engine**: Bisa batch & streaming dalam satu framework.<br>• **Ekosistem Luas**: Mendukung SQL, Python, Java, Scala.<br>• **Fault Tolerant**: Mampu memulihkan task gagal otomatis. | **Apache Flink** | • Sebenarnya lebih unggul untuk *Pure Streaming* (latency ultra-rendah), tapi kurva pembelajaran (learning curve) jauh lebih curam dan komunitasnya lebih kecil dibanding Spark. Spark dipilih karena kemudahan penggunaan (Python/PySpark). |
+
+### C. Serving & Application Layer
+
+| Komponen | Teknologi Terpilih | Keunggulan Utama (Pros) | Alternatif | Kekurangan / Alasan Tidak Dipilih (Cons) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Database OLTP** | **PostgreSQL** | • **Fitur Enterprise**: Mendukung JSONB, Foreign Data Wrappers, & replikasi kuat.<br>• **Extensibility**: Sangat mudah dikustomisasi.<br>• **SQL Standard**: Kepatuhan SQL yang sangat baik. | **MySQL** | • Fitur JSON tidak sekuat PostgreSQL.<br>• Kurang optimal untuk *complex analytical queries* jika dibandingkan PostgreSQL.<br>• Lisensi (Oracle) bisa menjadi pertimbangan di beberapa kasus enterprise. |
+| **Search Engine** | **Elasticsearch** | • **Full-Text Search**: Algoritma pencarian teks terbaik.<br>• **Analytics**: Kemampuan agregasi data yang sangat cepat.<br>• **Horizontal Scaling**: Mudah di-scale dengan menambah node. | **Apache Solr** | • Secara fungsional mirip, namun Elasticsearch memiliki API JSON yang lebih modern dan ekosistem (ELK Stack) yang lebih populer untuk monitoring & logging. |
+| **Backend API** | **FastAPI** | • **Performa Tinggi**: Asynchronous (async/await) sejak awal, sangat cepat.<br>• **Developer Experience**: Otomatis generate dokumentasi (Swagger/OpenAPI).<br>• **Type Safety**: Berbasis Python Type Hints, mengurangi bug. | **Flask / Django** | • **Flask**: Terlalu minimalis, tidak native async (performa lebih rendah).<br>• **Django**: Terlalu berat ("batteries-included") dan monolith, kurang cocok untuk microservice API yang ringan. |
+| **Web Server** | **Nginx** | • **Performa**: Sangat ringan dan stabil di beban tinggi.<br>• **Reverse Proxy**: Fitur load balancing dan caching yang handal.<br>• **Populer**: Dokumentasi dan dukungan komunitas sangat banyak. | **Apache HTTPD** | • Arsitektur *process-based* (pre-fork) lebih boros memori dibanding Nginx yang *event-driven*. Kurang efisien untuk koneksi konkuren tinggi (C10K problem). |
