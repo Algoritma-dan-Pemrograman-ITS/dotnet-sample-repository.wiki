@@ -14,3 +14,5 @@ Berikut adalah materi yang tersedia:
 - [Elastic Search Basic Feature](https://github.com/Algoritma-dan-Pemrograman-ITS/dotnet-sample-repository/wiki/Elastic-Search-Basic-Features)
 - [Modul Day 2‐Studi Kasus: Perbandingan Performa Elasticsearch vs RDBMS](https://github.com/Algoritma-dan-Pemrograman-ITS/dotnet-sample-repository/wiki/Modul-Day-2%E2%80%90Studi-Kasus:-Perbandingan-Performa-Elasticsearch-vs-RDBMS)
 ## Day 3
+- [Dokumentasi Arsitektur Sistem Big Data](https://github.com/Algoritma-dan-Pemrograman-ITS/dotnet-sample-repository/wiki/Membangun-Arsitektur-Sistem-Big-Data)
+- [Membangun Arsitektur Big Data](https://github.com/Algoritma-dan-Pemrograman-ITS/dotnet-sample-repository/wiki/Building-a-Modern-Big-Data-Architecture)
